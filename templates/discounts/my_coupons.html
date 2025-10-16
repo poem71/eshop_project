@@ -1,0 +1,296 @@
+{% extends 'base.html' %}
+
+{% block title %}کپن‌های من - فروشگاه آنلاین{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <!-- هدر صفحه -->
+        <div class="bg-info text-white py-4 rounded mb-4">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h1 class="h3 mb-2">کپن‌های من</h1>
+                        <p class="mb-0">کپن‌های قابل استفاده و استفاده شده شما</p>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <i class="bi bi-wallet2 display-4 opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- کپن‌های قابل استفاده -->
+    <div class="col-md-6 mb-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-success text-white">
+                <h4 class="card-title mb-0">
+                    <i class="bi bi-check-circle me-2"></i>
+                    کپن‌های قابل استفاده
+                    <span class="badge bg-light text-dark ms-2">{{ available_coupons.count }}</span>
+                </h4>
+            </div>
+            <div class="card-body">
+                {% if available_coupons %}
+                    <div class="row">
+                        {% for coupon in available_coupons %}
+                            <div class="col-12 mb-3">
+                                <div class="card border-success">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <h5 class="card-title mb-0">{{ coupon.name }}</h5>
+                                            <span class="badge bg-{% if coupon.discount_type == 'percentage' %}warning{% else %}info{% endif %}">
+                                                {% if coupon.discount_type == 'percentage' %}
+                                                    {{ coupon.value }}%
+                                                {% else %}
+                                                    {{ coupon.value }} تومان
+                                                {% endif %}
+                                            </span>
+                                        </div>
+
+                                        <!-- کد تخفیف -->
+                                        <div class="text-center mb-3 p-2 bg-light rounded">
+                                            <code class="fs-6 fw-bold text-primary">{{ coupon.code }}</code>
+                                            <div class="text-muted small">کد تخفیف</div>
+                                        </div>
+
+                                        <!-- شرایط -->
+                                        <div class="conditions small text-muted">
+                                            {% if coupon.min_order_amount > 0 %}
+                                                <div class="mb-1">
+                                                    <i class="bi bi-currency-dollar me-1"></i>
+                                                    حداقل خرید: {{ coupon.min_order_amount }} تومان
+                                                </div>
+                                            {% endif %}
+
+                                            {% if coupon.max_usage > 0 %}
+                                                <div class="mb-1">
+                                                    <i class="bi bi-arrow-repeat me-1"></i>
+                                                    باقی‌مانده: {{ coupon.max_usage|add:"-coupon.usage_count" }} بار
+                                                </div>
+                                            {% endif %}
+
+                                            <div class="mb-1">
+                                                <i class="bi bi-calendar me-1"></i>
+                                                اعتبار تا: {{ coupon.valid_to|date:"Y/m/d" }}
+                                            </div>
+
+                                            {% if coupon.max_discount_amount %}
+                                                <div class="mb-1">
+                                                    <i class="bi bi-graph-up me-1"></i>
+                                                    حداکثر: {{ coupon.max_discount_amount }} تومان
+                                                </div>
+                                            {% endif %}
+                                        </div>
+
+                                        <!-- دکمه استفاده -->
+                                        <form method="post" action="{% url 'discounts:apply_coupon' %}" class="mt-3">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="code" value="{{ coupon.code }}">
+                                            <button type="submit" class="btn btn-success btn-sm w-100">
+                                                <i class="bi bi-cart-check me-1"></i>استفاده در سبد خرید
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-wallet display-4 text-muted"></i>
+                        <h5 class="text-muted mt-3">هیچ کپن فعالی ندارید</h5>
+                        <p class="text-muted">کپن‌های جدید به زودی اضافه خواهند شد</p>
+                        <a href="{% url 'discounts:active_discounts' %}" class="btn btn-outline-primary btn-sm">
+                            مشاهده همه تخفیف‌ها
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- کپن‌های استفاده شده -->
+    <div class="col-md-6 mb-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-secondary text-white">
+                <h4 class="card-title mb-0">
+                    <i class="bi bi-clock-history me-2"></i>
+                    کپن‌های استفاده شده
+                    <span class="badge bg-light text-dark ms-2">{{ used_coupons.count }}</span>
+                </h4>
+            </div>
+            <div class="card-body">
+                {% if used_coupons %}
+                    <div class="list-group list-group-flush">
+                        {% for usage in used_coupons %}
+                            <div class="list-group-item border-0 px-0">
+                                <div class="d-flex justify-content-between align-items-start mb-1">
+                                    <h6 class="mb-0">{{ usage.discount.name }}</h6>
+                                    <span class="badge bg-success">
+                                        -{{ usage.discount_amount }} تومان
+                                    </span>
+                                </div>
+
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">
+                                        <code>{{ usage.discount.code }}</code>
+                                    </small>
+                                    <small class="text-muted">
+                                        {{ usage.used_at|date:"Y/m/d" }}
+                                    </small>
+                                </div>
+
+                                {% if usage.order %}
+                                <small class="text-muted">
+                                    <i class="bi bi-receipt me-1"></i>
+                                    سفارش: {{ usage.order.order_number }}
+                                </small>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-receipt display-4 text-muted"></i>
+                        <h5 class="text-muted mt-3">هنوز از کپنی استفاده نکرده‌اید</h5>
+                        <p class="text-muted">پس از استفاده از کپن‌ها، تاریخچه آن‌ها اینجا نمایش داده می‌شود</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- اطلاعات مفید -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card border-0 bg-light">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="bi bi-info-circle me-2"></i>
+                    راهنمای استفاده از کپن‌ها
+                </h5>
+                <div class="row">
+                    <div class="col-md-6">
+                        <ul class="list-unstyled">
+                            <li class="mb-2">
+                                <i class="bi bi-check-lg text-success me-2"></i>
+                                کپن‌ها فقط یک بار قابل استفاده هستند
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check-lg text-success me-2"></i>
+                                برخی کپن‌ها نیاز به حداقل مبلغ خرید دارند
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check-lg text-success me-2"></i>
+                                کپن‌ها تاریخ انقضا دارند
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <ul class="list-unstyled">
+                            <li class="mb-2">
+                                <i class="bi bi-check-lg text-success me-2"></i>
+                                هر کپن برای کاربر خاصی ممکن است باشد
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check-lg text-success me-2"></i>
+                                می‌توانید کپن را از سبد خرید حذف کنید
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check-lg text-success me-2"></i>
+                                فقط یک کپن در هر سفارش قابل استفاده است
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- دکمه‌های عمل -->
+<div class="row mt-4">
+    <div class="col-12 text-center">
+        <a href="{% url 'discounts:active_discounts' %}" class="btn btn-primary me-2">
+            <i class="bi bi-percent me-2"></i>مشاهده همه تخفیف‌ها
+        </a>
+        <a href="{% url 'cart:cart_detail' %}" class="btn btn-outline-primary">
+            <i class="bi bi-cart me-2"></i>مشاهده سبد خرید
+        </a>
+    </div>
+</div>
+
+<style>
+.card {
+    transition: transform 0.2s;
+}
+.card:hover {
+    transform: translateY(-2px);
+}
+.conditions {
+    border-top: 1px solid #e9ecef;
+    padding-top: 0.75rem;
+}
+.list-group-item {
+    border-left: none;
+    border-right: none;
+}
+.list-group-item:first-child {
+    border-top: none;
+}
+.list-group-item:last-child {
+    border-bottom: none;
+}
+</style>
+
+<script>
+// AJAX برای اعمال کد تخفیف
+document.addEventListener('DOMContentLoaded', function() {
+    const couponForms = document.querySelectorAll('form[action*="apply_coupon"]');
+
+    couponForms.forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const formData = new FormData(this);
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+
+            // نمایش لودینگ
+            submitBtn.innerHTML = '<i class="bi bi-arrow-repeat spinner"></i> در حال اعمال...';
+            submitBtn.disabled = true;
+
+            fetch(this.action, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // هدایت به سبد خرید
+                    window.location.href = "{% url 'cart:cart_detail' %}";
+                } else {
+                    alert(data.message);
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('خطا در برقراری ارتباط');
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            });
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,413 @@
+{% extends 'base.html' %}
+
+{% block title %}قوانین و مقررات - فروشگاه آنلاین{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <!-- هدر صفحه -->
+        <div class="bg-dark text-white py-5 rounded mb-5">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h1 class="display-4 fw-bold">قوانین و مقررات</h1>
+                        <p class="lead mb-0">آخرین بروزرسانی: {{ last_updated }}</p>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <i class="bi bi-journal-text display-1 opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- سایدبار -->
+    <div class="col-lg-3 mb-4">
+        <div class="card border-0 shadow-sm sticky-top" style="top: 20px;">
+            <div class="card-header bg-dark text-white">
+                <h6 class="card-title mb-0">فهرست مطالب</h6>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    <a href="#general" class="list-group-item list-group-item-action">
+                        <i class="bi bi-info-circle me-2"></i>مقررات عمومی
+                    </a>
+                    <a href="#registration" class="list-group-item list-group-item-action">
+                        <i class="bi bi-person-plus me-2"></i>ثبت‌نام و حساب کاربری
+                    </a>
+                    <a href="#ordering" class="list-group-item list-group-item-action">
+                        <i class="bi bi-cart-check me-2"></i>قوانین خرید
+                    </a>
+                    <a href="#payment" class="list-group-item list-group-item-action">
+                        <i class="bi bi-credit-card me-2"></i>پرداخت و مالی
+                    </a>
+                    <a href="#shipping" class="list-group-item list-group-item-action">
+                        <i class="bi bi-truck me-2"></i>حمل و نقل
+                    </a>
+                    <a href="#return" class="list-group-item list-group-item-action">
+                        <i class="bi bi-arrow-left-right me-2"></i>بازگشت کالا
+                    </a>
+                    <a href="#privacy" class="list-group-item list-group-item-action">
+                        <i class="bi bi-shield-lock me-2"></i>حریم خصوصی
+                    </a>
+                    <a href="#intellectual" class="list-group-item list-group-item-action">
+                        <i class="bi bi-copyright me-2"></i>مالکیت فکری
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- محتوای اصلی -->
+    <div class="col-lg-9">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <!-- مقدمه -->
+                <div class="alert alert-info">
+                    <h6 class="alert-heading">توجه!</h6>
+                    <p class="mb-0">
+                        لطفاً قبل از استفاده از خدمات فروشگاه آنلاین، این قوانین و مقررات را به دقت مطالعه فرمایید.
+                        ثبت سفارش در این فروشگاه به منزله پذیرش کلیه شرایط ذکر شده در این صفحه می‌باشد.
+                    </p>
+                </div>
+
+                <!-- مقررات عمومی -->
+                <section id="general" class="mb-5">
+                    <div class="d-flex align-items-center mb-4">
+                        <i class="bi bi-info-circle display-6 text-primary me-3"></i>
+                        <h3 class="text-primary mb-0">مقررات عمومی</h3>
+                    </div>
+
+                    <div class="ms-5">
+                        <div class="mb-4">
+                            <h5>۱.۱ پذیرش شرایط</h5>
+                            <p class="text-muted">
+                                استفاده از وب‌سایت فروشگاه آنلاین به منزله پذیرش کامل این شرایط و مقررات است.
+                                در صورت عدم موافقت با هر یک از بندهای این شرایط، لطفاً از استفاده از سایت خودداری فرمایید.
+                            </p>
+                        </div>
+
+                        <div class="mb-4">
+                            <h5>۱.۲ تغییرات قوانین</h5>
+                            <p class="text-muted">
+                                فروشگاه آنلاین این حق را برای خود محفوظ می‌دارد که در هر زمان بدون اطلاع قبلی،
+                                این شرایط را تغییر دهد. ادامه استفاده از سایت پس از اعمال تغییرات،
+                                به منزله پذیرش تغییرات اعمال شده خواهد بود.
+                            </p>
+                        </div>
+
+                        <div class="mb-4">
+                            <h5>۱.۳ سن قانونی</h5>
+                            <p class="text-muted">
+                                کاربران باید حداقل ۱۸ سال سن داشته باشند یا با اجازه والدین یا قیم قانونی خود
+                                از خدمات سایت استفاده نمایند.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ثبت‌نام و حساب کاربری -->
+                <section id="registration" class="mb-5">
+                    <div class="d-flex align-items-center mb-4">
+                        <i class="bi bi-person-plus display-6 text-success me-3"></i>
+                        <h3 class="text-success mb-0">ثبت‌نام و حساب کاربری</h3>
+                    </div>
+
+                    <div class="ms-5">
+                        <div class="mb-4">
+                            <h5>۲.۱ اطلاعات صحیح</h5>
+                            <p class="text-muted">
+                                کاربر متعهد می‌شود اطلاعات شخصی صحیح و کاملی را در زمان ثبت‌نام ارائه دهد
+                                و در صورت تغییر این اطلاعات، آنها را به روزرسانی نماید.
+                            </p>
+                        </div>
+
+                        <div class="mb-4">
+                            <h5>۲.۲ محرمانگی اطلاعات</h5>
+                            <p class="text-muted">
+                                کاربر مسئول حفظ محرمانگی اطلاعات حساب کاربری خود شامل نام کاربری و رمز عبور می‌باشد.
+                                کلیه فعالیت‌های انجام شده through حساب کاربری به عهده کاربر خواهد بود.
+                            </p>
+                        </div>
+
+                        <div class="mb-4">
+                            <h5>۲.۳ تعلیق حساب</h5>
+                            <p class="text-muted">
+                                فروشگاه آنلاین حق تعلیق یا حذف حساب کاربری را در صورت تخلف از قوانین
+                                یا فعالیت مشکوک برای خود محفوظ می‌دارد.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- قوانین خرید -->
+                <section id="ordering" class="mb-5">
+                    <div class="d-flex align-items-center mb-4">
+                        <i class="bi bi-cart-check display-6 text-warning me-3"></i>
+                        <h3 class="text-warning mb-0">قوانین خرید</h3>
+                    </div>
+
+                    <div class="ms-5">
+                        <div class="mb-4">
+                            <h5>۳.۱ ثبت سفارش</h5>
+                            <p class="text-muted">
+                                ثبت سفارش به منزله درخواست قطعی خرید است و پس از تأیید،
+                                امکان لغو آن تنها در شرایط خاص وجود خواهد داشت.
+                            </p>
+                        </div>
+
+                        <div class="mb-4">
+                            <h5>۳.۲ قیمت‌گذاری</h5>
+                            <p class="text-muted">
+                                کلیه قیمت‌ها به ریال اعلام شده و شامل مالیات بر ارزش افزوده می‌باشد.
+                                فروشگاه این حق را دارد که قیمت‌ها را بدون اطلاع قبلی تغییر دهد.
+                            </p>
+                        </div>
+
+                        <div class="mb-4">
+                            <h5>۳.۳ موجودی کالا</h5>
+                            <p class="text-muted">
+                                در صورت اتمام موجودی کالا، فروشگاه حق لغو سفارش را دارد
+                                و مبلغ پرداختی به حساب کاربر بازگردانده خواهد شد.
+                            </p>
+                        </div>
+
+                        <div class="mb-4">
+                            <h5>۳.۴ محدودیت خرید</h5>
+                            <p class="text-muted">
+                                فروشگاه می‌تواند برای برخی کالاها محدودیت تعداد خرید تعیین نماید
+                                تا از خریدهای عمده و سودجویانه جلوگیری شود.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- پرداخت و مالی -->
+                <section id="payment" class="mb-5">
+                    <div class="d-flex align-items-center mb-4">
+                        <i class="bi bi-credit-card display-6 text-info me-3"></i>
+                        <h3 class="text-info mb-0">پرداخت و مالی</h3>
+                    </div>
+
+                    <div class="ms-5">
+                        <div class="mb-4">
+                            <h5>۴.۱ روش‌های پرداخت</h5>
+                            <p class="text-muted">
+                                پرداخت از طریق درگاه‌های بانکی معتبر و به صورت آنلاین انجام می‌شود.
+                                کلیه تراکنش‌های مالی با استفاده از پروتکل امن SSL انجام می‌گیرد.
+                            </p>
+                        </div>
+
+                        <div class="mb-4">
+                            <h5>۴.۲ تأیید پرداخت</h5>
+                            <p class="text-muted">
+                                سفارش تنها پس از تأیید پرداخت توسط سیستم بانکی،
+                                وارد فرآیند آماده‌سازی و ارسال خواهد شد.
+                            </p>
+                        </div>
+
+                        <div class="mb-4">
+                            <h5>۴.۳ رسید پرداخت</h5>
+                            <p class="text-muted">
+                                پس از تکمیل پرداخت، رسید الکترونیکی برای کاربر ارسال می‌شود
+                                و کاربر می‌تواند آن را از بخش سفارشات خود مشاهده نماید.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- حمل و نقل -->
+                <section id="shipping" class="mb-5">
+                    <div class="d-flex align-items-center mb-4">
+                        <i class="bi bi-truck display-6 text-secondary me-3"></i>
+                        <h3 class="text-secondary mb-0">حمل و نقل</h3>
+                    </div>
+
+                    <div class="ms-5">
+                        <div class="mb-4">
+                            <h5>۵.۱ مناطق ارسال</h5>
+                            <p class="text-muted">
+                                ارسال کالا به سراسر کشور انجام می‌شود.
+                                هزینه ارسال بر اساس مسافت و وزن کالا محاسبه می‌گردد.
+                            </p>
+                        </div>
+
+                        <div class="mb-4">
+                            <h5>۵.۲ زمان ارسال</h5>
+                            <p class="text-muted">
+                                سفارشات در تهران حداکثر طی ۲۴ ساعت و در سایر شهرها
+                                طی ۲ تا ۵ روز کاری ارسال خواهند شد.
+                            </p>
+                        </div>
+
+                        <div class="mb-4">
+                            <h5>۵.۳ تحویل کالا</h5>
+                            <p class="text-muted">
+                                کاربر موظف است در زمان تحویل کالا،
+                                نسبت به بررسی سلامت ظاهری بسته‌بندی و کالا اقدام نماید.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- بازگشت کالا -->
+                <section id="return" class="mb-5">
+                    <div class="d-flex align-items-center mb-4">
+                        <i class="bi bi-arrow-left-right display-6 text-danger me-3"></i>
+                        <h3 class="text-danger mb-0">بازگشت کالا</h3>
+                    </div>
+
+                    <div class="ms-5">
+                        <div class="mb-4">
+                            <h5>۶.۱ شرایط بازگشت</h5>
+                            <p class="text-muted">
+                                امکان بازگشت کالا تا ۷ روز پس از دریافت،
+                                در صورت وجود مشکل فنی یا عدم مطابقت با مشخصات اعلام شده وجود دارد.
+                            </p>
+                        </div>
+
+                        <div class="mb-4">
+                            <h5>۶.۲ سلامت کالا</h5>
+                            <p class="text-muted">
+                                کالای مرجوعی باید در شرایط اولیه و بدون هیچ گونه آسیبی باشد.
+                                کلیه قطعات، بسته‌بندی و مدارک باید کامل بازگردانده شوند.
+                            </p>
+                        </div>
+
+                        <div class="mb-4">
+                            <h5>۶.۳ هزینه بازگشت</h5>
+                            <p class="text-muted">
+                                در صورت وجود مشکل از سوی فروشگاه،
+                                کلیه هزینه‌های بازگشت به عهده فروشگاه خواهد بود.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- حریم خصوصی -->
+                <section id="privacy" class="mb-5">
+                    <div class="d-flex align-items-center mb-4">
+                        <i class="bi bi-shield-lock display-6 text-dark me-3"></i>
+                        <h3 class="text-dark mb-0">حریم خصوصی</h3>
+                    </div>
+
+                    <div class="ms-5">
+                        <div class="mb-4">
+                            <h5>۷.۱ محرمانگی اطلاعات</h5>
+                            <p class="text-muted">
+                                فروشگاه آنلاین متعهد می‌شود اطلاعات شخصی کاربران را
+                                محرمانه نگه داشته و آن را در اختیار اشخاص ثالث قرار ندهد،
+                                مگر به حکم قانون.
+                            </p>
+                        </div>
+
+                        <div class="mb-4">
+                            <h5>۷.۲ استفاده از اطلاعات</h5>
+                            <p class="text-muted">
+                                اطلاعات کاربران صرفاً برای اهداف مرتبط با خدمات فروشگاه
+                                و بهبود کیفیت خدمات استفاده خواهد شد.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- مالکیت فکری -->
+                <section id="intellectual" class="mb-5">
+                    <div class="d-flex align-items-center mb-4">
+                        <i class="bi bi-copyright display-6 text-primary me-3"></i>
+                        <h3 class="text-primary mb-0">مالکیت فکری</h3>
+                    </div>
+
+                    <div class="ms-5">
+                        <div class="mb-4">
+                            <h5>۸.۱ حقوق نشر</h5>
+                            <p class="text-muted">
+                                کلیه حقوق مادی و معنوی وب‌سایت،
+                                شامل طراحی، محتوا، لوگو و نرم‌افزار متعلق به فروشگاه آنلاین می‌باشد.
+                            </p>
+                        </div>
+
+                        <div class="mb-4">
+                            <h5>۸.۲ ممنوعیت کپی</h5>
+                            <p class="text-muted">
+                                هرگونه کپی‌برداری، بازنشر یا استفاده تجاری از محتوای سایت
+                                بدون کسب مجوز کتبی ممنوع می‌باشد.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- پذیرش نهایی -->
+                <div class="alert alert-warning mt-5">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="acceptTerms">
+                        <label class="form-check-label" for="acceptTerms">
+                            <strong>مقررات فوق را به طور کامل مطالعه نموده و می‌پذیرم.</strong>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- اطلاعات تماس برای سوالات -->
+                <div class="card bg-light border-0 mt-4">
+                    <div class="card-body text-center">
+                        <h6>سوالی در مورد قوانین دارید؟</h6>
+                        <p class="text-muted mb-3">
+                            در صورت وجود هرگونه ابهام در مورد قوانین و مقررات،
+                            می‌توانید با پشتیبانی تماس بگیرید.
+                        </p>
+                        <a href="{% url 'contact_us' %}" class="btn btn-primary">
+                            <i class="bi bi-headset me-2"></i>تماس با پشتیبانی
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    section {
+        scroll-margin-top: 100px;
+    }
+    .list-group-item {
+        border: none;
+        border-radius: 0;
+        padding: 0.75rem 1rem;
+    }
+    .list-group-item:hover {
+        background-color: #f8f9fa;
+    }
+    .list-group-item.active {
+        background-color: #198754;
+        border-color: #198754;
+    }
+    h3, h5 {
+        font-weight: 600;
+    }
+</style>
+
+<script>
+    // اسکرول نرم برای لینک‌های داخلی
+    document.addEventListener('DOMContentLoaded', function() {
+        const links = document.querySelectorAll('a[href^="#"]');
+
+        links.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

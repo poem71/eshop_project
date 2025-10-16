@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}سبد خرید - فروشگاه آنلاین{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-8">
+            <h2 class="mb-4">سبد خرید شما</h2>
+            {% if cart.items.all %}
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead class="table-dark">
+                        <tr>
+                            <th>محصول</th>
+                            <th>قیمت واحد</th>
+                            <th>تعداد</th>
+                            <th>قیمت کل</th>
+                            <th>عملیات</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for item in cart.items.all %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <img src="{{ item.product.main_image.url }}"
+                                             alt="{{ item.product.name }}"
+                                             class="img-thumbnail me-3"
+                                             style="width: 60px; height: 60px; object-fit: cover;">
+                                        <div>
+                                            <h6 class="mb-0">{{ item.product.name }}</h6>
+                                            <small class="text-muted">{{ item.product.category.name }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="align-middle">{{ item.product.price|intcomma }} تومان</td>
+                                <td class="align-middle">
+                                    <form method="post" action="{% url 'cart:update_cart_item' item.id %}"
+                                          class="d-flex align-items-center">
+                                        {% csrf_token %}
+                                        <input type="number" name="quantity" value="{{ item.quantity }}"
+                                               min="1" max="{{ item.product.stock }}"
+                                               class="form-control form-control-sm" style="width: 80px;">
+                                        <button type="submit" class="btn btn-sm btn-outline-primary me-2">
+                                            <i class="bi bi-arrow-clockwise"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                                <td class="align-middle">{{ item.total_price|intcomma }} تومان</td>
+                                <td class="align-middle">
+                                    <form method="post" action="{% url 'cart:remove_from_cart' item.id %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-danger">
+                                            <i class="bi bi-trash"></i> حذف
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-between mt-3">
+                    <a href="{% url 'products:product_list' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-right"></i> ادامه خرید
+                    </a>
+                    <!-- این فرم رو تغییر بده -->
+                    <a href="{% url 'cart:remove_all_from_cart' %}" class="btn btn-outline-danger"
+                       onclick="return confirm('آیا از خالی کردن سبد خرید مطمئن هستید؟')">
+                        <i class="bi bi-cart-x"></i> خالی کردن سبد
+                    </a>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-cart-x display-1 text-muted"></i>
+                    <h3 class="text-muted mt-3">سبد خرید شما خالی است</h3>
+                    <p class="text-muted">می‌توانید از بین محصولات متنوع ما انتخاب کنید</p>
+                    <a href="{% url 'products:product_list' %}" class="btn btn-primary btn-lg mt-3">
+                        <i class="bi bi-bag"></i> مشاهده محصولات
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- خلاصه سبد خرید -->
+        <!-- خلاصه سبد خرید -->
+        {% if cart.items.all %}
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">خلاصه سفارش</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>تعداد اقلام:</span>
+                            <span>{{ cart.total_quantity }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>قیمت کل:</span>
+                            <span>{{ cart.total_price }} تومان</span>
+                        </div>
+
+                        <!-- بخش کد تخفیف -->
+                        <div class="coupon-section mb-3">
+                            {% if not applied_coupon %}
+                                <form method="post" action="{% url 'discounts:apply_coupon' %}" class="coupon-form">
+                                    {% csrf_token %}
+                                    <div class="input-group input-group-sm">
+                                        {{ coupon_form.code }}
+                                        <button type="submit" class="btn btn-outline-success">
+                                            اعمال
+                                        </button>
+                                    </div>
+                                </form>
+                                <small class="text-muted">کد تخفیف خود را وارد کنید</small>
+                            {% else %}
+                                <div class="alert alert-success py-2">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <i class="bi bi-tag-fill me-1"></i>
+                                            کد: <strong>{{ applied_coupon.code }}</strong>
+                                        </div>
+                                        <form method="post" action="{% url 'discounts:remove_coupon' %}"
+                                              class="d-inline remove-coupon-form">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="bi bi-x"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- نمایش تخفیف -->
+                        {% if discount_amount > 0 %}
+                            <div class="d-flex justify-content-between mb-2 text-success">
+                                <span>تخفیف:</span>
+                                <span>-{{ discount_amount }} تومان</span>
+                            </div>
+                        {% endif %}
+
+                        <div class="d-flex justify-content-between mb-3">
+                            <span>هزینه ارسال:</span>
+                            <span class="text-success">رایگان</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between mb-3">
+                            <strong>مبلغ قابل پرداخت:</strong>
+                            <strong class="text-primary">{{ final_total }} تومان</strong>
+                        </div>
+
+                        {% if cart.items.all %}
+                            <form method="post" action="{% url 'payments:create_order' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-success w-100 btn-lg">
+                                    <i class="bi bi-credit-card"></i> ادامه فرآیند خرید
+                                </button>
+                            </form>
+                        {% else %}
+                            <button class="btn btn-success w-100 btn-lg" disabled>
+                                <i class="bi bi-credit-card"></i> ادامه فرآیند خرید
+                            </button>
+                        {% endif %}
+
+                        <div class="alert alert-info mt-3">
+                            <small>
+                                <i class="bi bi-info-circle"></i>
+                                هزینه ارسال برای خریدهای بالای ۱۰۰,۰۰۰ تومان رایگان می‌باشد
+                            </small>
+                        </div>
+
+                        <!-- لینک به تخفیف‌های فعال -->
+                        <div class="text-center mt-2">
+                            <a href="{% url 'discounts:active_discounts' %}" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-percent"></i> مشاهده تخفیف‌های فعال
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

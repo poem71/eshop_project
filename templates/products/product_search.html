@@ -1,0 +1,280 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if search_query %}
+        نتایج جستجو برای "{{ search_query }}" - فروشگاه آنلاین
+    {% else %}
+        جستجوی محصولات - فروشگاه آنلاین
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <!-- هدر جستجو -->
+        <div class="bg-info text-white py-4 rounded mb-4">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h1 class="h3 mb-2">
+                            <i class="bi bi-search me-2"></i>
+                            {% if search_query %}
+                                نتایج جستجو برای "{{ search_query }}"
+                            {% else %}
+                                جستجوی محصولات
+                            {% endif %}
+                        </h1>
+                        <p class="mb-0">
+                            {% if results_count > 0 %}
+                                <span class="badge bg-light text-dark fs-6">{{ results_count }} محصول یافت شد</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark fs-6">هیچ محصولی یافت نشد</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <i class="bi bi-search-heart display-4 opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- سایدبار فیلترها -->
+    <div class="col-md-3">
+        <!-- فرم جستجو -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h6 class="card-title mb-0">جستجوی پیشرفته</h6>
+            </div>
+            <div class="card-body">
+                <form method="get" action="{% url 'products:product_search' %}">
+                    <div class="mb-3">
+                        <label for="searchInput" class="form-label">کلمه کلیدی</label>
+                        <input type="text" name="q" class="form-control"
+                               id="searchInput" value="{{ search_query }}"
+                               placeholder="نام محصول، توضیحات...">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="categorySelect" class="form-label">دسته‌بندی</label>
+                        <select name="category" class="form-select" id="categorySelect">
+                            <option value="">همه دسته‌بندی‌ها</option>
+                            {% for category in categories %}
+                                <option value="{{ category.slug }}"
+                                        {% if selected_category == category.slug %}selected{% endif %}>
+                                    {{ category.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">محدوده قیمت</label>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <input type="number" name="min_price" class="form-control"
+                                       placeholder="حداقل" value="{{ min_price }}">
+                            </div>
+                            <div class="col-6">
+                                <input type="number" name="max_price" class="form-control"
+                                       placeholder="حداکثر" value="{{ max_price }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="sortSelect" class="form-label">مرتب‌سازی</label>
+                        <select name="sort" class="form-select" id="sortSelect">
+                            <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>جدیدترین</option>
+                            <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>ارزان‌ترین</option>
+                            <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>گران‌ترین</option>
+                            <option value="name" {% if sort_by == 'name' %}selected{% endif %}>الفبایی</option>
+                        </select>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-search me-2"></i>اعمال فیلترها
+                        </button>
+                        {% if search_query or selected_category or min_price or max_price %}
+                            <a href="{% url 'products:product_search' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-clockwise me-2"></i>حذف همه فیلترها
+                            </a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- دسته‌بندی‌ها -->
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h6 class="card-title mb-0">دسته‌بندی‌ها</h6>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    <a href="{% url 'products:product_list' %}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-grid-3x3-gap me-2"></i>همه محصولات
+                    </a>
+                    {% for category in categories %}
+                        <a href="{% url 'products:product_list_by_category' category.slug %}"
+                           class="list-group-item list-group-item-action">
+                            <i class="bi bi-folder me-2"></i>{{ category.name }}
+                            <span class="badge bg-secondary float-left">{{ category.product_set.count }}</span>
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نتایج جستجو -->
+    <div class="col-md-9">
+        <!-- نوار نتایج -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h4 class="mb-1">
+                    {% if search_query %}
+                        نتایج برای "{{ search_query }}"
+                    {% else %}
+                        همه محصولات
+                    {% endif %}
+                </h4>
+                <p class="text-muted mb-0">
+                    {{ results_count }} محصول یافت شد
+                    {% if selected_category %}
+                        در دسته‌بندی
+                        {% for category in categories %}
+                            {% if category.slug == selected_category %}
+                                "{{ category.name }}"
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+                </p>
+            </div>
+
+            <!-- مرتب‌سازی سریع -->
+            <div class="dropdown">
+                <button class="btn btn-outline-secondary dropdown-toggle" type="button"
+                        data-bs-toggle="dropdown">
+                    <i class="bi bi-sort-down"></i>
+                    {% if sort_by == 'newest' %}جدیدترین
+                    {% elif sort_by == 'price_asc' %}ارزان‌ترین
+                    {% elif sort_by == 'price_desc' %}گران‌ترین
+                    {% elif sort_by == 'name' %}الفبا
+                    {% endif %}
+                </button>
+                <ul class="dropdown-menu">
+                    <li>
+                        <a class="dropdown-item {% if sort_by == 'newest' %}active{% endif %}"
+                           href="?q={{ search_query }}&category={{ selected_category }}&min_price={{ min_price }}&max_price={{ max_price }}&sort=newest">
+                            جدیدترین
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item {% if sort_by == 'price_asc' %}active{% endif %}"
+                           href="?q={{ search_query }}&category={{ selected_category }}&min_price={{ min_price }}&max_price={{ max_price }}&sort=price_asc">
+                            ارزان‌ترین
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item {% if sort_by == 'price_desc' %}active{% endif %}"
+                           href="?q={{ search_query }}&category={{ selected_category }}&min_price={{ min_price }}&max_price={{ max_price }}&sort=price_desc">
+                            گران‌ترین
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item {% if sort_by == 'name' %}active{% endif %}"
+                           href="?q={{ search_query }}&category={{ selected_category }}&min_price={{ min_price }}&max_price={{ max_price }}&sort=name">
+                            الفبا
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- نمایش محصولات -->
+        {% if products %}
+            <div class="row">
+                {% for product in products %}
+                    <div class="col-lg-4 col-md-6 mb-4">
+                        {% include 'products/product_card.html' with product=product %}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- پیام وقتی محصول کمی پیدا شده -->
+            {% if results_count <= 6 and search_query %}
+                <div class="alert alert-info mt-4">
+                    <h6><i class="bi bi-lightbulb me-2"></i>پیشنهاد جستجو</h6>
+                    <p class="mb-2">تعداد کمی محصول یافت شد. می‌توانید:</p>
+                    <ul class="mb-0">
+                        <li>کلمه کلیدی خود را تغییر دهید</li>
+                        <li>از فیلترهای کمتر استفاده کنید</li>
+                        <li>همه دسته‌بندی‌ها را جستجو کنید</li>
+                    </ul>
+                </div>
+            {% endif %}
+
+        {% else %}
+            <!-- وقتی محصولی یافت نشد -->
+            <div class="text-center py-5">
+                <i class="bi bi-search display-1 text-muted"></i>
+                <h3 class="text-muted mt-3">هیچ محصولی یافت نشد</h3>
+
+                <div class="row justify-content-center mt-4">
+                    <div class="col-md-8">
+                        <div class="card border-0 bg-light">
+                            <div class="card-body">
+                                <h5>پیشنهادات ما:</h5>
+                                <div class="row mt-3">
+                                    <div class="col-md-6">
+                                        <ul class="text-start">
+                                            <li>املا کلمات را بررسی کنید</li>
+                                            <li>از کلمات کلیدی ساده‌تر استفاده کنید</li>
+                                        </ul>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <ul class="text-start">
+                                            <li>فیلترهای جستجو را کاهش دهید</li>
+                                            <li>همه دسته‌بندی‌ها را جستجو کنید</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <a href="{% url 'products:product_list' %}" class="btn btn-primary me-2">
+                        <i class="bi bi-grid me-2"></i>مشاهده همه محصولات
+                    </a>
+                    <a href="{% url 'products:category_list' %}" class="btn btn-outline-primary">
+                        <i class="bi bi-list-ul me-2"></i>مشاهده دسته‌بندی‌ها
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .card {
+        transition: transform 0.2s;
+    }
+    .card:hover {
+        transform: translateY(-2px);
+    }
+    .list-group-item {
+        border: none;
+        border-radius: 0;
+    }
+    .list-group-item:hover {
+        background-color: #f8f9fa;
+    }
+</style>
+{% endblock %}

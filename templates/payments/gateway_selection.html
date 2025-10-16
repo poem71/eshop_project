@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block title %}انتخاب درگاه پرداخت - فروشگاه آنلاین{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h4 class="card-title mb-0">
+                    <i class="bi bi-credit-card me-2"></i>
+                    انتخاب درگاه پرداخت
+                </h4>
+            </div>
+            <div class="card-body">
+                <!-- اطلاعات سفارش -->
+                <div class="alert alert-info">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>شماره سفارش:</strong> {{ order.order_number }}<br>
+                            <strong>تاریخ سفارش:</strong> {{ order.created_at|date:"Y/m/d - H:i" }}
+                        </div>
+                        <div class="col-md-6 text-start">
+                            <strong>مبلغ قابل پرداخت:</strong><br>
+                            <span class="h4 text-success">{{ order.total_price }} تومان</span>
+                        </div>
+                    </div>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    <h5 class="mb-3">لطفاً درگاه پرداخت مورد نظر خود را انتخاب کنید:</h5>
+
+                    <div class="row">
+                        <!-- درگاه تستی -->
+                        <div class="col-md-6 mb-3">
+                            <div class="card gateway-card {% if form.gateway.value == 'sandbox' %}border-primary{% endif %}">
+                                <div class="card-body text-center">
+                                    <input type="radio" name="gateway" value="sandbox"
+                                           id="gateway_sandbox" class="form-check-input"
+                                           {% if form.gateway.value == 'sandbox' %}checked{% endif %}>
+                                    <label for="gateway_sandbox" class="form-check-label w-100">
+                                        <i class="bi bi-shield-check display-4 text-success mb-3"></i>
+                                        <h5>درگاه تستی</h5>
+                                        <p class="text-muted small">
+                                            مناسب برای تست و توسعه<br>
+                                            پرداخت شبیه‌سازی شده
+                                        </p>
+                                        <span class="badge bg-success">پیشنهادی</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- زرین پال -->
+                        <div class="col-md-6 mb-3">
+                            <div class="card gateway-card {% if form.gateway.value == 'zarinpal' %}border-primary{% endif %}">
+                                <div class="card-body text-center">
+                                    <input type="radio" name="gateway" value="zarinpal"
+                                           id="gateway_zarinpal" class="form-check-input"
+                                           {% if form.gateway.value == 'zarinpal' %}checked{% endif %}>
+                                    <label for="gateway_zarinpal" class="form-check-label w-100">
+                                        <i class="bi bi-bank display-4 text-warning mb-3"></i>
+                                        <h5>زرین‌پال</h5>
+                                        <p class="text-muted small">
+                                            درگاه امن بانکی<br>
+                                            پشتیبانی از همه کارت‌ها
+                                        </p>
+                                        <span class="badge bg-secondary">غیرفعال</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- هشدار درگاه تستی -->
+                    <div class="alert alert-warning">
+                        <h6><i class="bi bi-info-circle me-2"></i>توجه!</h6>
+                        <p class="mb-0">
+                            در حال حاضر فقط <strong>درگاه تستی</strong> فعال می‌باشد.
+                            این درگاه برای تست عملکرد پرداخت طراحی شده و تراکنش واقعی انجام نمی‌دهد.
+                        </p>
+                    </div>
+
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="bi bi-arrow-left me-2"></i>ادامه به صفحه پرداخت
+                        </button>
+                        <a href="{% url 'orders:order_detail' order.order_number %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-right me-2"></i>بازگشت به سفارش
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.gateway-card {
+    cursor: pointer;
+    transition: all 0.3s ease;
+    height: 100%;
+}
+.gateway-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+.gateway-card.border-primary {
+    border-width: 2px !important;
+}
+.form-check-input {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const gatewayCards = document.querySelectorAll('.gateway-card');
+
+    gatewayCards.forEach(card => {
+        card.addEventListener('click', function() {
+            const radio = this.querySelector('input[type="radio"]');
+            if (radio && !radio.disabled) {
+                radio.checked = true;
+
+                // حذف هایلایت از همه کارت‌ها
+                gatewayCards.forEach(c => c.classList.remove('border-primary'));
+                // هایلایت کارت انتخاب شده
+                this.classList.add('border-primary');
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

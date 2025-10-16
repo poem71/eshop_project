@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+
+{% block title %}لیست علاقه‌مندی‌های من - فروشگاه آنلاین{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <!-- هدر صفحه -->
+        <div class="bg-danger text-white py-4 rounded mb-4">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h1 class="h3 mb-2">
+                            <i class="bi bi-heart-fill me-2"></i>
+                            لیست علاقه‌مندی‌های من
+                        </h1>
+                        <p class="mb-0">
+                            محصولاتی که دوست دارید را اینجا ذخیره کنید
+                        </p>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <i class="bi bi-heart display-4 opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        {% if wishlist_items %}
+            <!-- آمار و اقدامات -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-4">
+                            <div class="border rounded p-3">
+                                <div class="h4 text-primary mb-1">{{ wishlist.items_count }}</div>
+                                <small class="text-muted">تعداد محصولات</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="border rounded p-3">
+                                <div class="h4 text-success mb-1">{{ wishlist.total_value }} تومان</div>
+                                <small class="text-muted">ارزش کل</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-flex justify-content-center align-items-center h-100">
+                                <form method="post" action="{% url 'wishlist:clear_wishlist' %}"
+                                      onsubmit="return confirm('آیا از پاک کردن کل لیست علاقه‌مندی‌ها مطمئن هستید؟')">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-outline-danger">
+                                        <i class="bi bi-trash me-2"></i>پاک کردن لیست
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- لیست محصولات -->
+            <div class="row">
+                {% for item in wishlist_items %}
+                    <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                        <div class="card product-card h-100 position-relative">
+                            <!-- دکمه حذف -->
+                            <div class="position-absolute top-0 start-0 m-2">
+                                <form method="post" action="{% url 'wishlist:remove_from_wishlist' item.id %}"
+                                      class="remove-wishlist-form">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-danger btn-sm rounded-circle"
+                                            title="حذف از علاقه‌مندی‌ها">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                </form>
+                            </div>
+
+                            <!-- تصویر محصول -->
+                            <img src="{{ item.product.main_image.url }}"
+                                 class="card-img-top"
+                                 alt="{{ item.product.name }}"
+                                 style="height: 200px; object-fit: cover;">
+
+                            <div class="card-body d-flex flex-column">
+                                <h6 class="card-title">{{ item.product.name }}</h6>
+
+                                <div class="product-meta mb-2">
+                                    <small class="text-muted">{{ item.product.category.name }}</small>
+                                </div>
+
+                                <!-- قیمت -->
+                                <div class="price-section mb-3">
+                                    {% if item.product.compare_price and item.product.compare_price > item.product.price %}
+                                        <span class="text-decoration-line-through text-muted me-2">
+                                            {{ item.product.compare_price }} تومان
+                                        </span>
+                                    {% endif %}
+                                    <span class="fw-bold text-primary">{{ item.product.price }} تومان</span>
+                                </div>
+
+                                <!-- وضعیت موجودی -->
+                                <div class="stock-info mb-3">
+                                    {% if item.product.is_in_stock %}
+                                        <span class="badge bg-success">موجود</span>
+                                        <small class="text-muted">({{ item.product.stock }} عدد)</small>
+                                    {% else %}
+                                        <span class="badge bg-danger">ناموجود</span>
+                                    {% endif %}
+                                </div>
+
+                                <!-- دکمه‌های عمل -->
+                                <div class="mt-auto">
+                                    <div class="d-grid gap-2">
+                                        <a href="{% url 'products:product_detail' item.product.slug %}"
+                                           class="btn btn-outline-primary btn-sm">
+                                            <i class="bi bi-eye me-1"></i>مشاهده
+                                        </a>
+
+                                        {% if item.product.is_in_stock %}
+                                            <form method="post"
+                                                  action="{% url 'cart:add_to_cart' item.product.id %}"
+                                                  class="d-inline">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-success btn-sm w-100">
+                                                    <i class="bi bi-cart-plus me-1"></i>افزودن به سبد
+                                                </button>
+                                            </form>
+                                        {% else %}
+                                            <button class="btn btn-secondary btn-sm w-100" disabled>
+                                                <i class="bi bi-cart-x me-1"></i>ناموجود
+                                            </button>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- تاریخ اضافه شدن -->
+                            <div class="card-footer bg-transparent">
+                                <small class="text-muted">
+                                    <i class="bi bi-clock me-1"></i>
+                                    {{ item.added_at|timesince }} پیش
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+        {% else %}
+            <!-- وقتی لیست خالی است -->
+            <div class="text-center py-5">
+                <i class="bi bi-heart display-1 text-muted"></i>
+                <h3 class="text-muted mt-3">لیست علاقه‌مندی‌های شما خالی است</h3>
+                <p class="text-muted mb-4">محصولاتی که دوست دارید را به لیست علاقه‌مندی‌های خود اضافه کنید.</p>
+
+                <div class="row justify-content-center">
+                    <div class="col-md-6">
+                        <div class="card border-0 bg-light">
+                            <div class="card-body">
+                                <h5>چگونه محصول اضافه کنم؟</h5>
+                                <ul class="text-start text-muted">
+                                    <li>به صفحه محصول مورد نظر بروید</li>
+                                    <li>روی آیکون قلب کلیک کنید</li>
+                                    <li>محصول به لیست علاقه‌مندی‌های شما اضافه می‌شود</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <a href="{% url 'products:product_list' %}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-bag me-2"></i>مشاهده محصولات
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.product-card {
+    transition: transform 0.2s;
+}
+.product-card:hover {
+    transform: translateY(-5px);
+}
+.remove-wishlist-form .btn {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+</style>
+
+<script>
+// تایید قبل از حذف
+document.addEventListener('DOMContentLoaded', function() {
+    const removeForms = document.querySelectorAll('.remove-wishlist-form');
+
+    removeForms.forEach(form => {
+        form.addEventListener('submit', function(e) {
+            if (!confirm('آیا از حذف این محصول از لیست علاقه‌مندی‌ها مطمئن هستید؟')) {
+                e.preventDefault();
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

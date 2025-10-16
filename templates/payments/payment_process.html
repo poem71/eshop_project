@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+
+{% block title %}پرداخت سفارش {{ order.order_number }} - فروشگاه آنلاین{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-success text-white">
+                <h4 class="card-title mb-0">
+                    <i class="bi bi-credit-card me-2"></i>
+                    پرداخت سفارش
+                </h4>
+            </div>
+            <div class="card-body">
+                <!-- اطلاعات پرداخت -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="border rounded p-3">
+                            <h6>اطلاعات سفارش</h6>
+                            <p class="mb-1"><strong>شماره سفارش:</strong> {{ order.order_number }}</p>
+                            <p class="mb-1"><strong>تاریخ:</strong> {{ order.created_at|date:"Y/m/d - H:i" }}</p>
+                            <p class="mb-0"><strong>درگاه:</strong> {{ payment.get_gateway_display }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="border rounded p-3 bg-light">
+                            <h6>مبلغ پرداخت</h6>
+                            <div class="text-center">
+                                <span class="display-6 text-success">{{ payment.amount }} تومان</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {% if gateway == 'sandbox' %}
+                <!-- فرم پرداخت تستی -->
+                <div class="alert alert-info">
+                    <h6><i class="bi bi-info-circle me-2"></i>درگاه پرداخت تستی</h6>
+                    <p class="mb-0">
+                        این یک درگاه پرداخت شبیه‌سازی شده است.
+                        برای تست سیستم، اطلاعات کارت تستی وارد کنید.
+                    </p>
+                </div>
+
+                <form method="post" id="payment-form">
+                    {% csrf_token %}
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.card_number.id_for_label }}" class="form-label">
+                                {{ form.card_number.label }}
+                            </label>
+                            {{ form.card_number }}
+                            <div class="form-text">شماره ۱۶ رقمی کارت بانکی</div>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.card_holder.id_for_label }}" class="form-label">
+                                {{ form.card_holder.label }}
+                            </label>
+                            {{ form.card_holder }}
+                        </div>
+                    </div>
+
+                    <!-- اطلاعات کارت تستی -->
+                    <div class="card bg-light mb-4">
+                        <div class="card-body">
+                            <h6 class="card-title">
+                                <i class="bi bi-lightbulb me-2"></i>
+                                اطلاعات کارت تستی
+                            </h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <strong>شماره کارت تست:</strong><br>
+                                    <code>6037 9911 1234 5678</code>
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>صاحب کارت:</strong><br>
+                                    <code>TEST USER</code>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- شبیه‌سازی وضعیت پرداخت -->
+                    <div class="mb-4">
+                        <label class="form-label">نتیجه پرداخت را انتخاب کنید:</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="simulate_success"
+                                   id="success_true" value="true" checked>
+                            <label class="form-check-label text-success" for="success_true">
+                                <i class="bi bi-check-circle me-2"></i>پرداخت موفق
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="simulate_success"
+                                   id="success_false" value="false">
+                            <label class="form-check-label text-danger" for="success_false">
+                                <i class="bi bi-x-circle me-2"></i>پرداخت ناموفق
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg" id="pay-button">
+                            <i class="bi bi-lock me-2"></i>پرداخت {{ payment.amount }} تومان
+                        </button>
+                        <a href="{% url 'payments:gateway_selection' order.order_number %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-right me-2"></i>بازگشت به انتخاب درگاه
+                        </a>
+                    </div>
+                </form>
+
+                {% else %}
+                <!-- برای درگاه‌های واقعی -->
+                <div class="alert alert-warning">
+                    <h6><i class="bi bi-exclamation-triangle me-2"></i>درگاه غیرفعال</h6>
+                    <p class="mb-0">
+                        درگاه پرداخت {{ payment.get_gateway_display }} در حال حاضر غیرفعال می‌باشد.
+                        لطفاً از درگاه تستی استفاده کنید.
+                    </p>
+                </div>
+
+                <a href="{% url 'payments:gateway_selection' order.order_number %}" class="btn btn-primary">
+                    <i class="bi bi-arrow-right me-2"></i>بازگشت به انتخاب درگاه
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- اطلاعات امنیتی -->
+        <div class="card border-0 bg-light mt-4">
+            <div class="card-body">
+                <h6 class="card-title">
+                    <i class="bi bi-shield-check me-2"></i>
+                    امنیت پرداخت
+                </h6>
+                <div class="row">
+                    <div class="col-md-4 text-center">
+                        <i class="bi bi-encryption text-success display-6"></i>
+                        <p class="mt-2 mb-0">پرداخت امن</p>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <i class="bi bi-shield-lock text-primary display-6"></i>
+                        <p class="mt-2 mb-0">اطلاعات محفوظ</p>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <i class="bi bi-person-check text-warning display-6"></i>
+                        <p class="mt-2 mb-0">تأیید هویت</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+#payment-form {
+    animation: fadeIn 0.5s ease-in;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('payment-form');
+    const payButton = document.getElementById('pay-button');
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        // نمایش لودینگ
+        payButton.innerHTML = '<i class="bi bi-arrow-repeat spinner"></i> در حال اتصال به درگاه...';
+        payButton.disabled = true;
+
+        // شبیه‌سازی تاخیر در اتصال به درگاه
+        setTimeout(() => {
+            form.submit();
+        }, 2000);
+    });
+
+    // فرمت شماره کارت
+    const cardNumberInput = document.getElementById('id_card_number');
+    cardNumberInput.addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\s/g, '').replace(/\D/g, '');
+        let formattedValue = '';
+
+        for (let i = 0; i < value.length; i++) {
+            if (i > 0 && i % 4 === 0) {
+                formattedValue += ' ';
+            }
+            formattedValue += value[i];
+        }
+
+        e.target.value = formattedValue;
+    });
+});
+</script>
+{% endblock %}

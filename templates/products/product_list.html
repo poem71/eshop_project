@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}محصولات - فروشگاه آنلاین{% endblock %}
+
+{% block content %}
+    <div class="row gx-4 gy-4">
+        <!-- سایدبار فیلترها -->
+        <div class="col-lg-2 col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden sticky-top">
+                <div class="card-header bg-gradient-primary text-white py-3">
+                    <h5 class="mb-0 fw-semibold"><i class="bi bi-tags-fill me-2"></i>دسته‌بندی‌ها</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        <a href="{% url 'products:product_list' %}"
+                           class="list-group-item list-group-item-action py-3 {% if not category_slug %}active bg-primary text-white{% endif %}">
+                            <i class="bi bi-grid-3x3-gap-fill me-2"></i> همه محصولات
+                        </a>
+                        {% for category in categories %}
+                            <a href="{% url 'products:product_list_by_category' category.slug %}"
+                               class="list-group-item list-group-item-action py-3 {% if category.slug == category_slug %}active bg-primary text-white{% endif %}">
+                                <i class="bi bi-tag-fill me-2"></i> {{ category.name }}
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- فیلترهای اضافی -->
+
+        </div>
+
+        <!-- لیست محصولات -->
+        <div class="col-lg-9 col-md-8">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="fw-bold text-dark">
+                    {% if category_slug %}
+                        {% for category in categories %}
+                            {% if category.slug == category_slug %}
+                                <i class="bi bi-tags-fill me-2 text-primary"></i>{{ category.name }}
+                            {% endif %}
+                        {% endfor %}
+                    {% else %}
+                        <i class="bi bi-shop-window me-2 text-primary"></i> همه محصولات
+                    {% endif %}
+                </h2>
+                <span class="badge bg-light text-dark border fs-6 px-3 py-2">{{ products.paginator.count }}</span>
+            </div>
+
+            <div class="row gy-4">
+                {% for product in products %}
+                    <div class="col-xl-4 col-lg-4 col-md-6 col-sm-6">
+                        {% include 'products/product_card.html' with product=product %}
+                    </div>
+                {% empty %}
+                    <div class="col-12 text-center py-5 bg-light rounded-3">
+                        <i class="bi bi-search display-1 text-muted mb-3"></i>
+                        <h3 class="text-muted fw-semibold">محصولی یافت نشد</h3>
+                        <p class="text-muted">جستجوی خود را تغییر دهید یا دسته‌بندی دیگری انتخاب کنید.</p>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- صفحه‌بندی -->
+            {% if products.has_other_pages %}
+                <nav aria-label="Page navigation" class="mt-5">
+                    <ul class="pagination justify-content-center gap-2">
+                        {% if products.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link rounded-circle px-3 py-2" href="?page={{ products.previous_page_number }}" aria-label="Previous">
+                                    <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </li>
+                        {% endif %}
+
+                        {% for num in products.paginator.page_range %}
+                            {% if products.number == num %}
+                                <li class="page-item active">
+                                    <span class="page-link rounded-circle px-3 py-2 bg-primary text-white">{{ num }}</span>
+                                </li>
+                            {% else %}
+                                <li class="page-item">
+                                    <a class="page-link rounded-circle px-3 py-2" href="?page={{ num }}">{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if products.has_next %}
+                            <li class="page-item">
+                                <a class="page-link rounded-circle px-3 py-2" href="?page={{ products.next_page_number }}" aria-label="Next">
+                                    <i class="bi bi-chevron-left"></i>
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .bg-gradient-primary {
+            background: linear-gradient(135deg, #007bff, #0056b3) !important;
+        }
+        .bg-gradient-secondary {
+            background: linear-gradient(135deg, #6c757d, #495057) !important;
+        }
+        .list-group-item {
+            border: none;
+            transition: background-color 0.3s ease, color 0.3s ease, transform 0.2s;
+        }
+        .list-group-item:hover {
+            background-color: #f0f4f8 !important;
+            color: #007bff !important;
+            transform: translateX(5px);
+        }
+        .list-group-item.active {
+            background-color: #007bff !important;
+            color: #ffffff !important;
+        }
+        .list-group-item.active:hover {
+            background-color: #0069d9 !important;
+            transform: none;
+        }
+        .pagination .page-link {
+            color: #007bff;
+            background-color: #ffffff;
+            border: 1px solid #dee2e6;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+        .pagination .page-link:hover {
+            color: #0056b3;
+            background-color: #e9ecef;
+            border-color: #dee2e6;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        .pagination .page-item.active .page-link {
+            background-color: #007bff;
+            border-color: #007bff;
+            color: #ffffff;
+            box-shadow: 0 4px 10px rgba(0, 123, 255, 0.25);
+        }
+        .card {
+            transition: box-shadow 0.3s ease, transform 0.3s ease;
+        }
+        .card:hover {
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            transform: translateY(-5px);
+        }
+        .form-range::-webkit-slider-thumb {
+            background: #007bff;
+        }
+        .form-range::-moz-range-thumb {
+            background: #007bff;
+        }
+        .form-check-input:checked {
+            background-color: #007bff;
+            border-color: #007bff;
+        }
+        /* استایل برای کادر محصولات (فرض بر این است که در product_card.html اعمال شود، اما اینجا برای کوچکتر کردن col استفاده شده) */
+        .product-card {
+            height: 100%; /* برای یکسان کردن ارتفاع */
+            display: flex;
+            flex-direction: column;
+        }
+    </style>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        // اسکریپت برای محدوده قیمت (اختیاری)
+        const priceRange = document.getElementById('priceRange');
+        if (priceRange) {
+            priceRange.addEventListener('input', function() {
+                console.log('محدوده قیمت: ' + this.value + ' تومان');
+                // می‌توانید اینجا برای نمایش مقدار استفاده کنید
+            });
+        }
+    </script>
+{% endblock %}

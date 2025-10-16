@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+
+{% block title %}ثبت نظر برای {{ product.name }} - فروشگاه آنلاین{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h4 class="card-title mb-0">
+                    <i class="bi bi-chat-square-text me-2"></i>
+                    {% if existing_review %}
+                        ویرایش نظر برای
+                    {% else %}
+                        ثبت نظر برای
+                    {% endif %}
+                    {{ product.name }}
+                </h4>
+            </div>
+            <div class="card-body">
+                <!-- اطلاعات محصول -->
+                <div class="row mb-4">
+                    <div class="col-auto">
+                        <img src="{{ product.main_image.url }}" alt="{{ product.name }}"
+                             class="img-thumbnail" style="width: 80px; height: 80px; object-fit: cover;">
+                    </div>
+                    <div class="col">
+                        <h5 class="mb-1">{{ product.name }}</h5>
+                        <p class="text-muted mb-0">{{ product.category.name }}</p>
+                        <p class="text-primary fw-bold mb-0">{{ product.price }} تومان</p>
+                    </div>
+                </div>
+
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    {% if form.errors %}
+                        <div class="alert alert-danger">
+                            <h6>لطفاً خطاهای زیر را اصلاح کنید:</h6>
+                            <ul class="mb-0">
+                                {% for field, errors in form.errors.items %}
+                                    {% for error in errors %}
+                                        <li>{{ error }}</li>
+                                    {% endfor %}
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
+
+                    <!-- امتیازدهی -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">امتیاز شما به این محصول</label>
+                        <div class="rating-stars mb-3">
+                            {% for i in "54321" %}
+                                <input type="radio" id="star{{ i }}" name="rating" value="{{ i }}"
+                                       {% if form.rating.value == i %}checked{% endif %} class="d-none">
+                                <label for="star{{ i }}" class="star-label">
+                                    <i class="bi bi-star{% if form.rating.value >= i|add:'0' %}-fill{% endif %}"></i>
+                                </label>
+                            {% endfor %}
+                        </div>
+                        <div id="rating-text" class="text-muted small">
+                            {% if form.rating.value %}
+                                {% if form.rating.value == "5" %}عالی ⭐⭐⭐⭐⭐
+                                {% elif form.rating.value == "4" %}خوب ⭐⭐⭐⭐
+                                {% elif form.rating.value == "3" %}متوسط ⭐⭐⭐
+                                {% elif form.rating.value == "2" %}ضعیف ⭐⭐
+                                {% elif form.rating.value == "1" %}بسیار ضعیف ⭐
+                                {% endif %}
+                            {% else %}
+                                لطفاً امتیاز خود را انتخاب کنید
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- عنوان نظر -->
+                    <div class="mb-3">
+                        <label for="{{ form.title.id_for_label }}" class="form-label">
+                            {{ form.title.label }} *
+                        </label>
+                        {{ form.title }}
+                    </div>
+
+                    <!-- متن نظر -->
+                    <div class="mb-3">
+                        <label for="{{ form.comment.id_for_label }}" class="form-label">
+                            {{ form.comment.label }} *
+                        </label>
+                        {{ form.comment }}
+                        <div class="form-text">
+                            تجربه خود از خرید و استفاده این محصول را به طور کامل شرح دهید.
+                        </div>
+                    </div>
+
+                    <!-- آپلود تصاویر -->
+                    <div class="mb-4">
+                        <label class="form-label">تصاویر (اختیاری)</label>
+                        <input type="file" name="images" class="form-control" multiple
+                               accept="image/*">
+                        <div class="form-text">
+                            می‌توانید حداکثر ۵ تصویر آپلود کنید. حجم هر تصویر نباید بیشتر از ۵ مگابایت باشد.
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="bi bi-send-check me-2"></i>
+                            {% if existing_review %}
+                                به‌روزرسانی نظر
+                            {% else %}
+                                ثبت نظر
+                            {% endif %}
+                        </button>
+                        <a href="{% url 'products:product_detail' product.slug %}"
+                           class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-right me-2"></i>بازگشت به صفحه محصول
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.rating-stars {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: start;
+    gap: 5px;
+}
+.star-label {
+    font-size: 2rem;
+    color: #ddd;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+.star-label:hover,
+.star-label:hover ~ .star-label {
+    color: #ffc107 !important;
+}
+input[type="radio"]:checked ~ .star-label {
+    color: #ffc107;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const stars = document.querySelectorAll('.star-label');
+    const ratingInput = document.querySelector('input[name="rating"]:checked');
+    const ratingText = document.getElementById('rating-text');
+
+    const ratingMessages = {
+        '1': 'بسیار ضعیف ⭐',
+        '2': 'ضعیف ⭐⭐',
+        '3': 'متوسط ⭐⭐⭐',
+        '4': 'خوب ⭐⭐⭐⭐',
+        '5': 'عالی ⭐⭐⭐⭐⭐'
+    };
+
+    stars.forEach(star => {
+        star.addEventListener('click', function() {
+            const rating = this.htmlFor.replace('star', '');
+            document.getElementById(`star${rating}`).checked = true;
+
+            // آپدیت رنگ ستاره‌ها
+            stars.forEach(s => {
+                const starRating = s.htmlFor.replace('star', '');
+                const icon = s.querySelector('i');
+                if (starRating <= rating) {
+                    icon.className = 'bi bi-star-fill';
+                    s.style.color = '#ffc107';
+                } else {
+                    icon.className = 'bi bi-star';
+                    s.style.color = '#ddd';
+                }
+            });
+
+            // آپدیت متن
+            ratingText.textContent = ratingMessages[rating];
+        });
+    });
+
+    // مقداردهی اولیه
+    if (ratingInput) {
+        stars.forEach(star => {
+            const starRating = star.htmlFor.replace('star', '');
+            const icon = star.querySelector('i');
+            if (starRating <= ratingInput.value) {
+                icon.className = 'bi bi-star-fill';
+                star.style.color = '#ffc107';
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,328 @@
+{% extends 'base.html' %}
+
+{% block title %}نظرات کاربران برای {{ product.name }} - فروشگاه آنلاین{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <!-- هدر صفحه -->
+        <div class="bg-primary text-white py-4 rounded mb-4">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h1 class="h3 mb-2">نظرات کاربران</h1>
+                        <p class="mb-0">{{ product.name }}</p>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <i class="bi bi-chat-quote display-4 opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- آمار نظرات -->
+    <div class="col-md-4 mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-info text-white">
+                <h6 class="card-title mb-0">آمار نظرات</h6>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <div class="display-4 text-warning mb-2">{{ review_stats.average|default:0|floatformat:1 }}</div>
+                    <div class="text-muted">میانگین امتیاز</div>
+                </div>
+
+                <!-- توزیع امتیازها -->
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>۵ ستاره</span>
+                        <span>{{ distribution.5 }}</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-warning"
+                             style="width: {% if review_stats.total > 0 %}{% widthratio distribution.5 review_stats.total 100 %}{% else %}0{% endif %}%"></div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>۴ ستاره</span>
+                        <span>{{ distribution.4 }}</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-warning"
+                             style="width: {% if review_stats.total > 0 %}{% widthratio distribution.4 review_stats.total 100 %}{% else %}0{% endif %}%"></div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>۳ ستاره</span>
+                        <span>{{ distribution.3 }}</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-warning"
+                             style="width: {% if review_stats.total > 0 %}{% widthratio distribution.3 review_stats.total 100 %}{% else %}0{% endif %}%"></div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>۲ ستاره</span>
+                        <span>{{ distribution.2 }}</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-warning"
+                             style="width: {% if review_stats.total > 0 %}{% widthratio distribution.2 review_stats.total 100 %}{% else %}0{% endif %}%"></div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>۱ ستاره</span>
+                        <span>{{ distribution.1 }}</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-warning"
+                             style="width: {% if review_stats.total > 0 %}{% widthratio distribution.1 review_stats.total 100 %}{% else %}0{% endif %}%"></div>
+                    </div>
+                </div>
+
+                <hr>
+                <div class="text-center">
+                    <div class="h5 text-primary">{{ review_stats.total|default:0 }}</div>
+                    <div class="text-muted">تعداد کل نظرات</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- اطلاعات محصول -->
+        <div class="card border-0 shadow-sm mt-4">
+            <div class="card-header bg-success text-white">
+                <h6 class="card-title mb-0">اطلاعات محصول</h6>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-3">
+                    <img src="{{ product.main_image.url }}" alt="{{ product.name }}"
+                         class="img-fluid rounded" style="max-height: 150px; object-fit: cover;">
+                </div>
+                <h6 class="text-center">{{ product.name }}</h6>
+                <p class="text-muted text-center small mb-2">{{ product.category.name }}</p>
+                <p class="text-primary text-center fw-bold">{{ product.price }} تومان</p>
+            </div>
+        </div>
+
+        <!-- دکمه‌های عمل -->
+        <div class="card border-0 shadow-sm mt-4">
+            <div class="card-body text-center">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'reviews:add_review' product.id %}" class="btn btn-success w-100 mb-2">
+                        <i class="bi bi-pencil-square me-2"></i>ثبت نظر جدید
+                    </a>
+                {% else %}
+                    <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-outline-primary w-100 mb-2">
+                        <i class="bi bi-person me-2"></i>ورود برای ثبت نظر
+                    </a>
+                {% endif %}
+                <a href="{% url 'products:product_detail' product.slug %}" class="btn btn-outline-secondary w-100">
+                    <i class="bi bi-arrow-right me-2"></i>بازگشت به محصول
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- لیست نظرات -->
+    <div class="col-md-8">
+        {% if reviews %}
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5>همه نظرات ({{ review_stats.total|default:0 }})</h5>
+                <div class="text-muted">
+                    مرتب‌سازی:
+                    <select class="form-select form-select-sm d-inline-block w-auto">
+                        <option value="newest">جدیدترین</option>
+                        <option value="highest">بالاترین امتیاز</option>
+                        <option value="lowest">پایین‌ترین امتیاز</option>
+                    </select>
+                </div>
+            </div>
+
+            {% for review in reviews %}
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <h5 class="card-title mb-1">{{ review.title }}</h5>
+                                <div class="text-warning">
+                                    {% for i in review.get_rating_stars %}
+                                        <i class="bi bi-star-fill"></i>
+                                    {% endfor %}
+                                    {% for i in review.get_empty_stars %}
+                                        <i class="bi bi-star"></i>
+                                    {% endfor %}
+                                    <span class="text-muted ms-2">{{ review.get_rating_display }}</span>
+                                </div>
+                            </div>
+                            <small class="text-muted">{{ review.created_at|date:"Y/m/d - H:i" }}</small>
+                        </div>
+
+                        <p class="card-text">{{ review.comment|linebreaks }}</p>
+
+                        <!-- نمایش تصاویر نظر -->
+                        {% if review.images.all %}
+                            <div class="review-images mt-3">
+                                <h6 class="text-muted mb-2">
+                                    <i class="bi bi-images me-1"></i>
+                                    تصاویر پیوست ({{ review.images.count }})
+                                </h6>
+                                <div class="row g-2">
+                                    {% for image in review.images.all %}
+                                        <div class="col-4 col-sm-3">
+                                            <img src="{{ image.image.url }}" alt="تصویر نظر"
+                                                 class="img-thumbnail review-image"
+                                                 style="cursor: pointer; height: 80px; object-fit: cover;"
+                                                 onclick="openImageModal('{{ image.image.url }}')">
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+                            <div class="text-muted">
+                                <i class="bi bi-person me-1"></i>
+                                {{ review.user.username }}
+                                {% if review.user == user %}
+                                    <span class="badge bg-info me-1">شما</span>
+                                {% endif %}
+                            </div>
+                            {% if user == review.user %}
+                                <div>
+                                    <a href="{% url 'reviews:add_review' product.id %}"
+                                       class="btn btn-sm btn-outline-primary me-1">
+                                        <i class="bi bi-pencil me-1"></i>ویرایش
+                                    </a>
+                                    <form method="post" action="{% url 'reviews:delete_review' review.id %}"
+                                          class="d-inline"
+                                          onsubmit="return confirm('آیا از حذف این نظر مطمئن هستید؟')">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash me-1"></i>حذف
+                                        </button>
+                                    </form>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+
+            <!-- صفحه‌بندی -->
+            {% if reviews.has_other_pages %}
+                <nav aria-label="Page navigation">
+                    <ul class="pagination justify-content-center">
+                        {% if reviews.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ reviews.previous_page_number }}">قبلی</a>
+                            </li>
+                        {% endif %}
+
+                        {% for num in reviews.paginator.page_range %}
+                            {% if reviews.number == num %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ num }}</span>
+                                </li>
+                            {% else %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if reviews.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ reviews.next_page_number }}">بعدی</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+
+        {% else %}
+            <!-- وقتی هیچ نظری وجود ندارد -->
+            <div class="text-center py-5">
+                <i class="bi bi-chat-square display-1 text-muted"></i>
+                <h3 class="text-muted mt-3">هنوز نظری ثبت نشده است</h3>
+                <p class="text-muted mb-4">اولین نفری باشید که نظر می‌دهد!</p>
+
+                {% if user.is_authenticated %}
+                    <a href="{% url 'reviews:add_review' product.id %}" class="btn btn-success btn-lg">
+                        <i class="bi bi-pencil-square me-2"></i>ثبت اولین نظر
+                    </a>
+                {% else %}
+                    <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-person me-2"></i>ورود برای ثبت نظر
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- مودال برای نمایش تصاویر -->
+<div class="modal fade" id="imageModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">تصویر نظر</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="modalImage" src="" alt="" class="img-fluid rounded">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">بستن</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.review-image {
+    transition: transform 0.2s;
+}
+.review-image:hover {
+    transform: scale(1.05);
+}
+.card {
+    transition: box-shadow 0.2s;
+}
+.card:hover {
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1) !important;
+}
+.progress {
+    background-color: #e9ecef;
+    border-radius: 4px;
+}
+</style>
+
+<script>
+function openImageModal(imageUrl) {
+    document.getElementById('modalImage').src = imageUrl;
+    new bootstrap.Modal(document.getElementById('imageModal')).show();
+}
+
+// مرتب‌سازی نظرات
+document.addEventListener('DOMContentLoaded', function() {
+    const sortSelect = document.querySelector('select');
+    if (sortSelect) {
+        sortSelect.addEventListener('change', function() {
+            // اینجا می‌توانید منطق مرتب‌سازی را اضافه کنید
+            console.log('مرتب‌سازی تغییر کرد به:', this.value);
+        });
+    }
+});
+</script>
+{% endblock %}

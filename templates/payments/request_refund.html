@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}درخواست عودت وجه - فروشگاه آنلاین{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-warning text-dark">
+                <h4 class="card-title mb-0">
+                    <i class="bi bi-arrow-return-left me-2"></i>
+                    درخواست عودت وجه
+                </h4>
+            </div>
+            <div class="card-body">
+                <!-- اطلاعات پرداخت -->
+                <div class="alert alert-info mb-4">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>شماره سفارش:</strong> {{ order.order_number }}<br>
+                            <strong>مبلغ پرداختی:</strong> {{ payment.amount }} تومان<br>
+                            <strong>تاریخ پرداخت:</strong> {{ payment.paid_at|date:"Y/m/d" }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>کد رهگیری:</strong> {{ payment.tracking_code }}<br>
+                            <strong>درگاه پرداخت:</strong> {{ payment.get_gateway_display }}<br>
+                            <strong>وضعیت:</strong>
+                            <span class="badge bg-success">{{ payment.get_status_display }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="mb-4">
+                        <label for="{{ form.reason.id_for_label }}" class="form-label">
+                            <strong>دلیل درخواست عودت وجه</strong>
+                        </label>
+                        {{ form.reason }}
+                        <div class="form-text">
+                            لطفاً دلیل درخواست عودت وجه را به طور کامل شرح دهید.
+                        </div>
+                    </div>
+
+                    <!-- شرایط عودت -->
+                    <div class="card bg-light mb-4">
+                        <div class="card-body">
+                            <h6 class="card-title">
+                                <i class="bi bi-info-circle me-2"></i>
+                                شرایط عودت وجه
+                            </h6>
+                            <ul class="mb-0">
+                                <li>عودت وجه حداکثر تا ۷ روز پس از پرداخت امکان‌پذیر است</li>
+                                <li>مبلغ عودت به حساب بانکی شما واریز خواهد شد</li>
+                                <li>پردازش درخواست عودت حداکثر ۴۸ ساعت زمان می‌برد</li>
+                                <li>در صورت وجود هرگونه سوال با پشتیبانی تماس بگیرید</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-warning btn-lg">
+                            <i class="bi bi-send-check me-2"></i>ثبت درخواست عودت
+                        </button>
+                        <a href="{% url 'orders:order_detail' order.order_number %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-right me-2"></i>بازگشت به سفارش
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

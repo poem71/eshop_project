@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block title %}پرداخت موفق - فروشگاه آنلاین{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <!-- آیکون موفقیت -->
+                <div class="success-animation mb-4">
+                    <i class="bi bi-check-circle-fill display-1 text-success"></i>
+                </div>
+
+                <h1 class="text-success mb-3">پرداخت با موفقیت انجام شد!</h1>
+                <p class="lead mb-4">سفارش شما با موفقیت ثبت و پرداخت گردید.</p>
+
+                <!-- اطلاعات پرداخت -->
+                <div class="row justify-content-center mb-4">
+                    <div class="col-md-8">
+                        <div class="card border-success">
+                            <div class="card-body">
+                                <div class="row text-center">
+                                    <div class="col-md-6 mb-3">
+                                        <strong>شماره سفارش:</strong><br>
+                                        <span class="h5 text-primary">{{ order.order_number }}</span>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <strong>کد رهگیری:</strong><br>
+                                        <span class="h5 text-info">{{ payment.tracking_code }}</span>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <strong>مبلغ پرداختی:</strong><br>
+                                        <span class="h5 text-success">{{ payment.amount }} تومان</span>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <strong>تاریخ پرداخت:</strong><br>
+                                        <span class="h6">{{ payment.paid_at|date:"Y/m/d - H:i" }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- اطلاعات ارسال -->
+                <div class="alert alert-info mb-4">
+                    <h6><i class="bi bi-truck me-2"></i>اطلاعات ارسال</h6>
+                    <p class="mb-2">
+                        سفارش شما در حال آماده‌سازی است و به زودی ارسال خواهد شد.<br>
+                        می‌توانید وضعیت سفارش خود را از بخش "سفارشات من" پیگیری کنید.
+                    </p>
+                </div>
+
+                <!-- دکمه‌های عمل -->
+                <div class="d-grid gap-2 d-md-block">
+                    <a href="{% url 'orders:order_detail' order.order_number %}" class="btn btn-primary btn-lg me-2">
+                        <i class="bi bi-eye me-2"></i>مشاهده جزئیات سفارش
+                    </a>
+                    <a href="{% url 'orders:order_history' %}" class="btn btn-outline-primary btn-lg me-2">
+                        <i class="bi bi-list-ul me-2"></i>مشاهده همه سفارشات
+                    </a>
+                    <a href="{% url 'home' %}" class="btn btn-success btn-lg">
+                        <i class="bi bi-house me-2"></i>بازگشت به صفحه اصلی
+                    </a>
+                </div>
+
+                <!-- اطلاعات تماس -->
+                <div class="mt-5 pt-4 border-top">
+                    <h6>سوالی دارید؟</h6>
+                    <p class="text-muted">
+                        در صورت وجود هرگونه سوال در مورد سفارش خود، می‌توانید با پشتیبانی تماس بگیرید.<br>
+                        <i class="bi bi-telephone me-1"></i> ۰۲۱-۱۲۳۴۵۶۷۸
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.success-animation {
+    animation: bounceIn 0.6s ease-in-out;
+}
+@keyframes bounceIn {
+    0% { transform: scale(0.3); opacity: 0; }
+    50% { transform: scale(1.05); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+}
+.card {
+    animation: slideUp 0.5s ease-out;
+}
+@keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+</style>
+
+<script>
+// نمایش پیام موفقیت
+document.addEventListener('DOMContentLoaded', function() {
+    // confetti effect ساده
+    function createConfetti() {
+        const colors = ['#28a745', '#20c997', '#17a2b8', '#6f42c1', '#e83e8c'];
+        const container = document.createElement('div');
+        container.style.cssText = 'position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:9999;';
+        document.body.appendChild(container);
+
+        for (let i = 0; i < 50; i++) {
+            const confetti = document.createElement('div');
+            confetti.style.cssText = `
+                position: absolute;
+                width: 10px;
+                height: 10px;
+                background: ${colors[Math.floor(Math.random() * colors.length)]};
+                border-radius: 2px;
+                top: -10px;
+                left: ${Math.random() * 100}%;
+                animation: fall ${Math.random() * 3 + 2}s linear forwards;
+            `;
+
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes fall {
+                    to {
+                        transform: translateY(100vh) rotate(${Math.random() * 360}deg);
+                        opacity: 0;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+
+            container.appendChild(confetti);
+        }
+
+        setTimeout(() => {
+            container.remove();
+        }, 3000);
+    }
+
+    // اجرای confetti
+    createConfetti();
+
+    // نمایش پیام موفقیت در کنسول
+    console.log('🎉 پرداخت موفق! سفارش: ' + '{{ order.order_number }}');
+});
+</script>
+{% endblock %}
